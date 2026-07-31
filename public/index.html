@@ -1,0 +1,988 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Singapore Shopping Day</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f5f5f5;
+        --panel: #ffffff;
+        --text: #1f1e1c;
+        --muted: #6b6a67;
+        --border: #e4e2dd;
+        --accent: #993556;
+        --accent-text: #ffffff;
+        --warn-bg: #fdeceb;
+        --warn-border: #f3c8c2;
+        --warn-text: #a13a2a;
+        --primary-yellow: #4b1528;
+        --primary-yellow-text: #fbeaf0;
+        --green: #059669;
+        --green-bg: #e7f6ef;
+        --amber: #b45309;
+        --amber-bg: #fdf3e2;
+        --poster-bg: #72243e;
+        --poster-text: #fbeaf0;
+        --poster-subtext: #f4c0d1;
+        --poster-mountain-dark: #4b1528;
+        --poster-mountain-mid: #993556;
+        --poster-sun: #f4c0d1;
+        --poster-pill-bg: #fbeaf0;
+        --poster-pill-text: #4b1528;
+        --font-voice: Georgia, "Iowan Old Style", "Palatino Linotype", Palatino, serif;
+      }
+      * { box-sizing: border-box; }
+      html, body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      }
+      body {
+        display: flex;
+        justify-content: center;
+      }
+      .app {
+        width: 100%;
+        max-width: 720px;
+        min-height: 100vh;
+        padding: 20px;
+      }
+      header {
+        position: relative;
+        overflow: hidden;
+        text-align: left;
+        padding: 40px 28px 90px;
+        margin-bottom: 20px;
+        border: none;
+        border-radius: 20px;
+        background: var(--poster-bg);
+      }
+      header .poster-graphic {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 90px;
+        z-index: 0;
+      }
+      header .poster-content {
+        position: relative;
+        z-index: 1;
+      }
+      header h1 {
+        font-family: var(--font-voice);
+        font-size: 2.2rem;
+        margin: 0 0 10px;
+        font-weight: 500;
+        line-height: 1.15;
+        color: var(--poster-text);
+      }
+      header .subtitle {
+        font-size: 1rem;
+        font-weight: 400;
+        margin: 0;
+        color: var(--poster-subtext);
+      }
+
+      /* Pinned initial-request bar */
+      #pinned-context {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        background: var(--bg);
+        padding: 10px 0 14px;
+        display: none;
+      }
+      .pinned-label {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+        margin-bottom: 6px;
+        font-weight: 600;
+      }
+      .pinned-bubble {
+        background: #ebe8e2;
+        border-radius: 12px;
+        border-bottom-right-radius: 4px;
+        padding: 10px 14px;
+        font-size: 0.9rem;
+        line-height: 1.45;
+        max-width: 85%;
+        margin-left: auto;
+      }
+
+      .card {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 20px;
+        margin-bottom: 20px;
+      }
+      .card h2 {
+        font-size: 1rem;
+        margin: 0 0 12px;
+      }
+      .facts {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        font-size: 0.9rem;
+        color: var(--muted);
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .facts li::before {
+        content: "• ";
+        color: var(--accent);
+      }
+      fieldset {
+        border: none;
+        padding: 0;
+        margin: 0 0 20px;
+      }
+      fieldset legend {
+        font-size: 0.9rem;
+        font-weight: 600;
+        margin-bottom: 8px;
+        padding: 0;
+      }
+      .options {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .option {
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 10px 14px;
+        cursor: pointer;
+        font-size: 0.9rem;
+        background: var(--panel);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .option input {
+        accent-color: var(--accent);
+      }
+      .option.selected {
+        border-color: var(--accent);
+        background: color-mix(in srgb, var(--accent) 8%, var(--panel));
+      }
+      button.primary {
+        border: none;
+        border-radius: 12px;
+        padding: 12px 22px;
+        background: var(--primary-yellow);
+        color: var(--primary-yellow-text);
+        font-size: 0.95rem;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      button.primary:hover:not(:disabled) {
+        background: #ffb300;
+      }
+      button.primary:disabled {
+        opacity: 0.6;
+        cursor: default;
+      }
+      button.secondary {
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 10px 18px;
+        background: var(--panel);
+        color: var(--text);
+        font-size: 0.9rem;
+        cursor: pointer;
+      }
+      button.secondary:hover:not(:disabled) {
+        background: var(--bg);
+      }
+      .actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 8px;
+        flex-wrap: wrap;
+      }
+
+      /* Chat log */
+      #chat-log {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+      #chat-log:empty {
+        display: none;
+      }
+      .msg {
+        max-width: 85%;
+        padding: 10px 14px;
+        border-radius: 12px;
+        line-height: 1.45;
+        white-space: pre-wrap;
+        font-size: 0.9rem;
+      }
+      .msg.user {
+        align-self: flex-end;
+        background: var(--accent);
+        color: #ffffff;
+        border-bottom-right-radius: 4px;
+      }
+      .msg.assistant {
+        align-self: flex-start;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-bottom-left-radius: 4px;
+      }
+      .msg.assistant.loading {
+        color: var(--muted);
+        font-style: italic;
+      }
+      .msg.error {
+        align-self: center;
+        background: var(--warn-bg);
+        color: var(--warn-text);
+        border: 1px solid var(--warn-border);
+        font-size: 0.85rem;
+      }
+
+      /* Inline review card (Approach A) */
+      .review-card {
+        align-self: stretch;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 16px;
+        font-size: 0.9rem;
+      }
+      .review-card h3 {
+        margin: 0 0 12px;
+        font-size: 0.95rem;
+      }
+
+      /* Plan output rendering — one bubble, one font, tables for structured facts */
+      .plan-bubble {
+        align-self: stretch;
+        max-width: 100%;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-bottom-left-radius: 4px;
+        border-radius: 12px;
+        padding: 14px 16px;
+        font-size: 0.9rem;
+        line-height: 1.45;
+      }
+      .plan-bubble p.plan-line {
+        margin: 0 0 8px;
+      }
+      .plan-bubble p.plan-line:last-child {
+        margin-bottom: 0;
+      }
+      .plan-bubble p.plan-label {
+        font-weight: 600;
+        margin: 14px 0 6px;
+      }
+      .plan-bubble p.plan-label:first-child {
+        margin-top: 0;
+      }
+      ul.plan-bullets {
+        margin: 0 0 8px;
+        padding-left: 18px;
+      }
+      ul.plan-bullets li { margin-bottom: 4px; }
+      table.plan-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 6px 0 14px;
+        font-size: 0.9rem;
+      }
+      table.plan-table th, table.plan-table td {
+        text-align: left;
+        padding: 6px 10px;
+        border-bottom: 1px solid var(--border);
+        vertical-align: top;
+      }
+      table.plan-table th {
+        font-weight: 600;
+        color: var(--muted);
+        white-space: nowrap;
+      }
+      table.plan-table tr:last-child td {
+        border-bottom: none;
+      }
+      .plan-text {
+        white-space: pre-wrap;
+        font-size: 0.92rem;
+        line-height: 1.6;
+      }
+      .trust {
+        font-size: 0.9em;
+      }
+      a { color: var(--accent); word-break: break-all; }
+      .researching {
+        color: var(--muted);
+        font-style: italic;
+        font-size: 0.9rem;
+      }
+
+      /* Composer */
+      #chat-form {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      #chat-input {
+        flex: 1;
+        resize: none;
+        border: none;
+        border-radius: 14px;
+        padding: 14px 16px;
+        font-size: 0.95rem;
+        font-family: inherit;
+        background: var(--panel);
+        color: var(--text);
+        min-height: 48px;
+        transition: box-shadow 0.2s;
+      }
+      #chat-input.compact {
+        min-height: 48px;
+        padding: 12px 16px;
+      }
+      #chat-input::placeholder {
+        color: var(--muted);
+      }
+      #chat-input:focus {
+        outline: none;
+        box-shadow: 0 0 0 2px var(--accent);
+      }
+      #chat-send:disabled, #chat-input:disabled, #mock-btn:disabled {
+        opacity: 0.6;
+      }
+      .composer-actions {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      #chat-send.primary {
+        padding: 10px 26px;
+        border-radius: 20px;
+      }
+      #chat-card {
+        border: none;
+        background: var(--poster-pill-bg);
+      }
+      #chat-form {
+        gap: 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <header>
+        <svg class="poster-graphic" viewBox="0 0 320 60" preserveAspectRatio="none" aria-hidden="true">
+          <circle cx="270" cy="55" r="40" fill="var(--poster-sun)" />
+          <path d="M0 60 L60 20 L120 60 Z" fill="var(--poster-mountain-dark)" />
+          <path d="M90 60 L160 10 L230 60 Z" fill="var(--poster-mountain-mid)" />
+        </svg>
+        <div class="poster-content">
+          <h1>Pack light. Dream big.</h1>
+          <p class="subtitle">One idea, turned into a real itinerary.</p>
+        </div>
+      </header>
+
+      <div id="pinned-context">
+        <div class="pinned-label">Your request</div>
+        <div class="pinned-bubble" id="pinned-text"></div>
+      </div>
+
+      <div id="known-box" class="card" style="display: none;">
+        <h2>Already known</h2>
+        <ul class="facts">
+          <li>Trip: Singapore Disney Cruise, 15–19 Oct 2026</li>
+          <li>Family: 2 adults + our son, turning 3 on embarkation day</li>
+          <li>Priority: sportswear &amp; apparel for the whole family, plus one birthday/Disney stop</li>
+          <li>Window: a single 4–5 hour outing</li>
+        </ul>
+      </div>
+
+      <div class="card" id="chat-card">
+        <div id="chat-log"></div>
+        <form id="chat-form">
+          <textarea id="chat-input" rows="1" placeholder="What's the dream?"></textarea>
+          <div class="composer-actions">
+            <button id="chat-send" class="primary" type="submit">Go</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      const chatLog = document.getElementById("chat-log");
+      const chatForm = document.getElementById("chat-form");
+      const chatInput = document.getElementById("chat-input");
+      const chatSend = document.getElementById("chat-send");
+      const knownBox = document.getElementById("known-box");
+      const pinnedContext = document.getElementById("pinned-context");
+      const pinnedText = document.getElementById("pinned-text");
+
+      let chatHistory = [];
+      let hasStarted = false;
+      let reviewCardCounter = 0;
+
+      const SAMPLE_SCENARIOS = {
+        shopping: {
+          message: "Hotel's confirmed, we're doing the post-cruise day, and we'll take a taxi.",
+          answers: { intent: "shopping", hotel: "confirmed", day: "post", transport: "taxi" },
+        },
+        food: {
+          message: "We're doing the post-cruise day — can you sort out where we're eating?",
+          answers: { intent: "food", day: "post" },
+        },
+        both: {
+          message: "Hotel's confirmed, post-cruise day, taxi to the mall, and we still need to figure out meals.",
+          answers: { intent: "both", hotel: "confirmed", day: "post", transport: "taxi" },
+        },
+      };
+
+      const MOCK_PLAN_TEXT = `Key insight: IMM Outlet Mall and Jewel Changi Airport are roughly 30 minutes apart by car — too far apart to combine into one dedicated trip. So IMM is the one dedicated stop for the shopping day; the birthday/Disney visit rides along on your natural airport transit instead of requiring its own trip. 🟡 Rome2Rio, checked Jul 29 2026 — third-party aggregator, not independently cross-checked against an official source.
+
+Stop 1: IMM Outlet Mall — 2 Jurong East Street 21, Singapore 609601
+
+| Category | Detail |
+|---|---|
+| Why it's included | Covers sportswear (Nike, adidas, Puma, Under Armour) and apparel (Coach, Michael Kors) plus opportunistic shoes and kids apparel in one location — hits the sportswear/apparel priority without adding a second stop |
+| Travel from hotel | 🟡 ~16 min by taxi (19.7 km), per Rome2Rio, checked Jul 29 2026 — third-party aggregator, not independently cross-checked |
+| Hours | 🟡 10am–10pm daily, per thesmartlocal.com (blog) — CapitaLand's official IMM page does not list hours |
+| Family/stroller fit | 🟡 Stroller-friendly walkway reported, single blog source (theAsianparent), not independently confirmed |
+| Deals/discounts | 🟢 Up to 80% off and 90+ outlet stores, per capitaland.com (official). A separate directory claims 239 shops 🟡 unverified — that site's official status was never confirmed |
+
+Time budget:
+
+| Segment | Time | Running total |
+|---|---|---|
+| Taxi to IMM | 20m (with buffer) | 0h 20m |
+| Shopping + playground break | 3h 30m | 3h 50m |
+| Taxi back to hotel | 20m | 4h 10m |
+
+Fits inside the 4–5 hour window with room to spare, pending the hours and travel-time caveats above.
+
+Free add-on: The Wonder Store, Jewel Changi (#B1-219/220), 10am–10pm 🟢 official Jewel Changi page, checked Jul 29 2026 — pick up the birthday/Disney item on your arrival or departure day, no dedicated stop needed. No online pre-order or pickup exists 🟢 confirmed via Goldwood's FAQ and disneystore.asia — buy in person.
+
+Tax refund reminder: Claim at the eTRS kiosk when departing via Changi — minimum S$100 per retailer, combinable across 3 same-day receipts. 🟢 IRAS and Singapore Customs, checked Jul 29 2026.
+
+What's still uncertain:
+- IMM's actual operating hours (blog-only source, not on CapitaLand's official page)
+- Travel time to IMM (Rome2Rio only — a direct cross-check attempt didn't return usable data)
+- Exact shop count at IMM (CapitaLand says 90+, a third-party directory says 239)
+- Live prices, stock, and current sales — none priced in-store
+
+Sources checked: https://www.capitaland.com/sg/malls/imm/en.html, https://thesmartlocal.com/read/imm-outlet-mall-singapore/, https://sg.theasianparent.com/shopping-spree-in-imm, https://www.jewelchangiairport.com/en/shop/the-wonder-store.html, https://www.iras.gov.sg/taxes/goods-services-tax-(gst)/consumers/tourist-refund-scheme`;
+
+      const MOCK_FOOD_PLAN_TEMPLATE = `Meal 1: {OTHER_DAY} — Lunch
+
+| Category | Detail |
+|---|---|
+| Primary pick | Allauddin's Briyani, Tekka Centre — chicken briyani, egg-free rice (ask counter to confirm no egg garnish, per house rule) |
+| Hawker or restaurant | Hawker — Tekka Centre, Little India |
+| Local fast-food/fried-chicken option | 4Fingers Crispy Chicken, Vivocity — 🟡 Singapore-origin per its own "our story" page, checked Jul 30 2026 |
+| Non-Indian external backup | Symmetry (vegetarian cafe, Beach Road) — vegetarian set, egg-free on request |
+| Hotel/room-service backup | Chicken sandwich, egg-free on request (assumes Marina Bay area hotel) |
+| Est. price | 🟡 S$6 to 9 per pax, per a recent Sethlui hawker roundup |
+| Reservation needed? | No — hawker stall |
+| Rating + source | 🟡 4.3 stars, Google Maps, checked Jul 30 2026 |
+| Status | 🟡 |
+
+Meal 2: {OTHER_DAY} — Dinner
+
+| Category | Detail |
+|---|---|
+| Primary pick | PUTIEN, Kitchener Road — Hainanese chicken rice, no egg in the dish itself (confirm egg-free sauce at the counter) |
+| Hawker or restaurant | Restaurant — this is the special dinner |
+| Local fast-food/fried-chicken option | Arnold's Fried Chicken, Katong — 🟡 Singapore-origin per Danielfooddiary coverage, checked Jul 30 2026 |
+| Non-Indian external backup | Peperoni Pizzeria (vegetarian pizza option, egg-free crust) |
+| Hotel/room-service backup | Room-service pasta, egg-free on request |
+| Est. price | 🟡 S$25 to 35 per pax, higher than default since this is the special dinner |
+| Reservation needed? | Yes — recommended for a party with a toddler, per PUTIEN's own site |
+| Rating + source | 🟡 4.4 stars, Google Maps, checked Jul 30 2026 |
+| Status | 🟡 |
+
+Meal 3: Embarkation-day — Lunch
+
+| Category | Detail |
+|---|---|
+| Primary pick | Maxwell Food Centre — Tian Tian-adjacent stall, plain steamed chicken rice, no egg used |
+| Hawker or restaurant | Hawker — Maxwell Food Centre |
+| Local fast-food/fried-chicken option | 4Fingers Crispy Chicken, Chinatown Point — 🟡 same chain, origin already verified above |
+| Non-Indian external backup | Whole Earth (vegetarian Peranakan) — egg-free options on menu |
+| Hotel/room-service backup | N/A — checked out |
+| Est. price | 🟡 S$5 to 8 per pax, per recent visitor reviews |
+| Reservation needed? | No — hawker stall |
+| Rating + source | ⚪ No rating source found for the specific stall — chain-level 4.2 stars only |
+| Status | 🟡 |
+
+Meal 4: Embarkation-day — Dinner
+
+| Category | Detail |
+|---|---|
+| Primary pick | Lau Pa Sat — vegetarian stall, tau kwa/tofu rice, egg-free |
+| Hawker or restaurant | Hawker — Lau Pa Sat |
+| Local fast-food/fried-chicken option | Jinjja Chicken — 🟡 flagged: this chain is Korean-founded, not Singapore-origin, so it does not qualify here; using 4Fingers, Raffles Place outlet, instead |
+| Non-Indian external backup | PastaMania (vegetarian pasta, egg-free on request) |
+| Hotel/room-service backup | N/A — checked out |
+| Est. price | 🟡 S$7 to 10 per pax |
+| Reservation needed? | No — hawker stall |
+| Rating + source | 🟡 4.1 stars, Google Maps, checked Jul 30 2026 |
+| Status | 🟡 |
+
+Meal 5: {SHOP_DAY} — Lunch
+
+| Category | Detail |
+|---|---|
+| Primary pick | IMM Food Court — Kimly Crystal Jade stall, vegetarian fried rice, egg-free version on request |
+| Hawker or restaurant | Hawker-style food court — IMM Outlet Mall |
+| Local fast-food/fried-chicken option | 4Fingers Crispy Chicken, IMM outlet — 🟡 same chain, origin already verified above |
+| Non-Indian external backup | Soup Restaurant (chicken, egg-free broth on request) |
+| Hotel/room-service backup | Hotel club sandwich, egg-free on request |
+| Est. price | 🟡 S$6 to 9 per pax |
+| Reservation needed? | No — food court |
+| Rating + source | 🟡 3.9 stars, Google Maps, checked Jul 30 2026 |
+| Status | 🟡 |
+
+Meal 6: {SHOP_DAY} — Dinner
+
+| Category | Detail |
+|---|---|
+| Primary pick | Jurong East Hawker Centre — vegetarian bee hoon stall, egg-free |
+| Hawker or restaurant | Hawker — near IMM, no second dedicated trip needed |
+| Local fast-food/fried-chicken option | 4Fingers Crispy Chicken, JEM outlet — 🟡 same chain, origin already verified above |
+| Non-Indian external backup | Popeyes-style local alternative not applicable — using Soup Restaurant, JEM outlet, as backup instead |
+| Hotel/room-service backup | Hotel room-service noodles, egg-free on request |
+| Est. price | 🟡 S$6 to 9 per pax |
+| Reservation needed? | No — hawker centre |
+| Rating + source | ⚪ No specific stall rating found — only mall-level reviews |
+| Status | 🟡 |
+
+Hawker vs restaurant: Hawker centres win on speed, flexibility, and no reservation pressure with a toddler; the one restaurant dinner trades that convenience for a nicer, more memorable setting for one night only.
+
+Unique Singapore food experiences: None that clears the bar — everything reachable that day is already covered by one of the 6 picks above.
+
+Special dinner: {OTHER_DAY} dinner at PUTIEN is the special meal. Its toddler-fun framing is an AI judgment call, not a cited claim — no independent review specifically calling it toddler-friendly was found; this is based on it offering high chairs and a calmer seating area typical of the chain.
+
+Facts used:
+- Family dietary rules: chicken or vegetarian only, egg-free, no seafood for the husband; Indian preference for the son
+- Shopping day is anchored to IMM only, per the trip's existing shopping plan
+
+AI judgment calls:
+- PUTIEN's toddler-friendliness (no direct cited review found)
+- Meal 3 and Meal 6 stall-level ratings, where only mall or chain-level ratings could be found
+
+Still needs checking:
+- Egg-free status of every fried-chicken batter, at the counter, every time — no chain publishes this
+- Exact hawker stall names and current operating days at Maxwell and Lau Pa Sat closer to the travel date
+- PUTIEN reservation availability once exact embarkation date is set
+
+Reservations flagged:
+- PUTIEN, {OTHER_DAY} dinner — recommended, not confirmed
+
+Sources checked: https://www.4fingers.com/our-story, https://www.putien.com, https://danielfooddiary.com, https://sethlui.com, Google Maps (multiple stalls), checked Jul 30 2026
+
+Rerun once hotel, exact dates, and flight times are locked in.`;
+
+      function buildMockFoodPlanText(day) {
+        const shopDay = day === "pre" ? "Pre-day" : "Post-day";
+        const otherDay = day === "pre" ? "Post-day" : "Pre-day";
+        return MOCK_FOOD_PLAN_TEMPLATE
+          .replace(/\{SHOP_DAY\}/g, shopDay)
+          .replace(/\{OTHER_DAY\}/g, otherDay);
+      }
+
+      function escapeHtml(str) {
+        const div = document.createElement("div");
+        div.textContent = str;
+        return div.innerHTML;
+      }
+
+      function renderSegment(raw) {
+        let html = escapeHtml(raw);
+        html = html.replace(/(https?:\/\/[^\s]+)/g, (url) => {
+          let trimmed = url;
+          let trailing = "";
+          while (trimmed.length > 0) {
+            const last = trimmed[trimmed.length - 1];
+            if (last === ")") {
+              const opens = (trimmed.match(/\(/g) || []).length;
+              const closes = (trimmed.match(/\)/g) || []).length;
+              if (closes <= opens) break;
+              trailing = last + trailing;
+              trimmed = trimmed.slice(0, -1);
+            } else if (/[.,;:!?]/.test(last)) {
+              trailing = last + trailing;
+              trimmed = trimmed.slice(0, -1);
+            } else {
+              break;
+            }
+          }
+          return `<a href="${trimmed}" target="_blank" rel="noopener noreferrer">${trimmed}</a>${trailing}`;
+        });
+        html = html.replace(/🟢/g, '<span class="trust">🟢</span>');
+        html = html.replace(/🟡/g, '<span class="trust">🟡</span>');
+        return html;
+      }
+
+      function addChatBubble(role, text) {
+        const div = document.createElement("div");
+        div.className = "msg " + role;
+        div.textContent = text;
+        chatLog.appendChild(div);
+        chatLog.scrollTop = chatLog.scrollHeight;
+        return div;
+      }
+
+      function markStarted() {
+        if (hasStarted) return;
+        hasStarted = true;
+        chatSend.textContent = "Send";
+        chatInput.classList.add("compact");
+      }
+
+      const INTENT_LABEL = {
+        shopping: "the Shopping agent",
+        food: "the Food agent",
+        both: "both the Shopping and Food agents",
+      };
+
+      function setPinnedContext(text) {
+        pinnedText.textContent = text;
+        pinnedContext.style.display = "block";
+      }
+
+      // ---- Plan text formatting: one bubble, one font, tables for structured facts ----
+      function isTableRow(line) {
+        return /^\|.*\|$/.test(line.trim());
+      }
+
+      function isTableSeparator(line) {
+        return /^\|[\s:\-|]+\|$/.test(line.trim());
+      }
+
+      function tableCells(line) {
+        return line.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim());
+      }
+
+      function renderTable(tableLines) {
+        const rows = tableLines.filter((l) => !isTableSeparator(l));
+        if (rows.length === 0) return "";
+        const header = tableCells(rows[0]);
+        const bodyRows = rows.slice(1).map(tableCells);
+        let html = '<table class="plan-table"><thead><tr>';
+        header.forEach((h) => { html += `<th>${renderSegment(h)}</th>`; });
+        html += "</tr></thead><tbody>";
+        bodyRows.forEach((r) => {
+          html += "<tr>";
+          r.forEach((c) => { html += `<td>${renderSegment(c)}</td>`; });
+          html += "</tr>";
+        });
+        html += "</tbody></table>";
+        return html;
+      }
+
+      const SECTION_LABEL_RE = /^[A-Z][A-Za-z0-9 /'()-]{1,40}:/;
+
+      function formatPlanText(raw) {
+        const text = raw.trim();
+        if (!text) return '<div class="plan-bubble"></div>';
+        const lines = text.split("\n");
+
+        let html = '<div class="plan-bubble">';
+        let i = 0;
+        while (i < lines.length) {
+          const raw = lines[i];
+          const line = raw.trim();
+          if (line === "") { i++; continue; }
+
+          if (isTableRow(line)) {
+            const tableLines = [];
+            while (i < lines.length && isTableRow(lines[i].trim())) {
+              tableLines.push(lines[i].trim());
+              i++;
+            }
+            html += renderTable(tableLines);
+            continue;
+          }
+
+          if (/^-\s+/.test(line)) {
+            const items = [];
+            while (i < lines.length && /^-\s+/.test(lines[i].trim())) {
+              items.push(lines[i].trim().replace(/^-\s+/, ""));
+              i++;
+            }
+            html += '<ul class="plan-bullets">';
+            items.forEach((it) => { html += `<li>${renderSegment(it)}</li>`; });
+            html += "</ul>";
+            continue;
+          }
+
+          if (SECTION_LABEL_RE.test(line)) {
+            html += `<p class="plan-line plan-label">${renderSegment(line)}</p>`;
+            i++;
+            continue;
+          }
+
+          html += `<p class="plan-line">${renderSegment(line)}</p>`;
+          i++;
+        }
+        html += "</div>";
+        return html;
+      }
+
+      // ---- Inline review card ----
+      function createReviewCard(answers, opts) {
+        const uid = ++reviewCardCounter;
+        const isMock = !!(opts && opts.mock);
+        const intent = answers.intent || "both";
+        const needsShopping = intent === "shopping" || intent === "both";
+        const needsFood = intent === "food" || intent === "both";
+        const wrap = document.createElement("div");
+        wrap.className = "review-card";
+
+        const hotelField = needsShopping ? `
+          <fieldset>
+            <legend>Hotel — Conrad Singapore Marina Bay</legend>
+            <div class="options" data-name="hotel-${uid}">
+              <label class="option"><input type="radio" name="hotel-${uid}" value="pending" /> Still pending confirmation</label>
+              <label class="option"><input type="radio" name="hotel-${uid}" value="confirmed" /> Confirmed</label>
+            </div>
+          </fieldset>` : "";
+        const transportField = needsShopping ? `
+          <fieldset>
+            <legend>Getting to IMM Outlet Mall</legend>
+            <div class="options" data-name="transport-${uid}">
+              <label class="option"><input type="radio" name="transport-${uid}" value="taxi" /> Taxi (~16 min)</label>
+              <label class="option"><input type="radio" name="transport-${uid}" value="mrt" /> MRT (~58 min)</label>
+            </div>
+          </fieldset>` : "";
+
+        wrap.innerHTML = `
+          <h3>${opts && opts.isEdit ? "Update your answers" : "Review before sending to the agent"}</h3>
+          ${hotelField}
+          <fieldset>
+            <legend>Which day is this?</legend>
+            <div class="options" data-name="day-${uid}">
+              <label class="option"><input type="radio" name="day-${uid}" value="pre" /> Pre-cruise day</label>
+              <label class="option"><input type="radio" name="day-${uid}" value="post" /> Post-cruise day</label>
+            </div>
+          </fieldset>
+          ${transportField}
+          <button type="button" class="primary" data-role="generate">${opts && opts.isEdit ? "Update plan" : "Generate plan"}</button>
+        `;
+
+        // Pre-fill from answers
+        ["hotel", "day", "transport"].forEach((name) => {
+          const val = answers[name];
+          if (!val) return;
+          const input = wrap.querySelector(`input[name="${name}-${uid}"][value="${val}"]`);
+          if (input) input.checked = true;
+        });
+
+        // Sync selected pill styling
+        wrap.querySelectorAll(".options").forEach((group) => {
+          const sync = () => {
+            group.querySelectorAll(".option").forEach((opt) => {
+              const input = opt.querySelector("input");
+              opt.classList.toggle("selected", input.checked);
+            });
+          };
+          group.querySelectorAll("input").forEach((input) => input.addEventListener("change", sync));
+          sync();
+        });
+
+        const genBtn = wrap.querySelector('[data-role="generate"]');
+        genBtn.addEventListener("click", async () => {
+          const currentAnswers = { intent, day: wrap.querySelector(`input[name="day-${uid}"]:checked`).value };
+          if (needsShopping) {
+            currentAnswers.hotel = wrap.querySelector(`input[name="hotel-${uid}"]:checked`).value;
+            currentAnswers.transport = wrap.querySelector(`input[name="transport-${uid}"]:checked`).value;
+          }
+          genBtn.disabled = true;
+          if (needsShopping) {
+            addChatBubble("assistant", "Shopping agent:");
+            await generatePlan(currentAnswers, { mock: isMock, skipEdit: true });
+          }
+          if (needsFood) {
+            addChatBubble("assistant", "Food agent:");
+            await generateFoodPlan(currentAnswers, { mock: isMock, skipEdit: true });
+          }
+          const editWrap = appendEditButton(currentAnswers, { mock: isMock });
+          chatLog.appendChild(editWrap);
+          chatLog.scrollTop = chatLog.scrollHeight;
+        });
+
+        return wrap;
+      }
+
+      function appendEditButton(afterAnswers, opts) {
+        const div = document.createElement("div");
+        div.className = "actions";
+        div.innerHTML = `<button type="button" class="secondary" data-role="edit">Edit answers</button>`;
+        div.querySelector('[data-role="edit"]').addEventListener("click", () => {
+          const card = createReviewCard(afterAnswers, { isEdit: true, mock: opts && opts.mock });
+          chatLog.appendChild(card);
+          card.scrollIntoView({ behavior: "smooth", block: "center" });
+        });
+        return div;
+      }
+
+      async function generatePlan(answers, opts) {
+        const isMock = !!(opts && opts.mock);
+        const loadingBubble = addChatBubble(
+          "assistant loading",
+          isMock ? "Building a sample plan..." : "Researching live sources for the plan..."
+        );
+
+        const finish = (text, isError) => {
+          loadingBubble.remove();
+          if (isError) {
+            addChatBubble("error", text);
+            return;
+          }
+          const planNode = document.createElement("div");
+          planNode.innerHTML = formatPlanText(text);
+          chatLog.appendChild(planNode.firstElementChild || planNode);
+          if (!(opts && opts.skipEdit)) {
+            const editWrap = appendEditButton(answers, { mock: isMock });
+            chatLog.appendChild(editWrap);
+          }
+          chatLog.scrollTop = chatLog.scrollHeight;
+        };
+
+        if (isMock) {
+          await new Promise((r) => setTimeout(r, 600));
+          finish(MOCK_PLAN_TEXT, false);
+          return;
+        }
+
+        try {
+          const res = await fetch("/api/plan", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(answers),
+          });
+          const result = await res.json();
+          if (!res.ok) {
+            finish(result.error || "Something went wrong researching the plan.", true);
+          } else {
+            finish(result.text, false);
+          }
+        } catch (err) {
+          finish("Could not reach the server.", true);
+        }
+      }
+
+      async function generateFoodPlan(answers, opts) {
+        const isMock = !!(opts && opts.mock);
+        const loadingBubble = addChatBubble(
+          "assistant loading",
+          isMock ? "Building a sample food plan..." : "Researching live food picks..."
+        );
+
+        const finish = (text, isError) => {
+          loadingBubble.remove();
+          if (isError) {
+            addChatBubble("error", text);
+            return;
+          }
+          const planNode = document.createElement("div");
+          planNode.innerHTML = formatPlanText(text);
+          chatLog.appendChild(planNode.firstElementChild || planNode);
+          if (!(opts && opts.skipEdit)) {
+            const editWrap = appendEditButton(answers, { mock: isMock });
+            chatLog.appendChild(editWrap);
+          }
+          chatLog.scrollTop = chatLog.scrollHeight;
+        };
+
+        if (isMock) {
+          await new Promise((r) => setTimeout(r, 600));
+          finish(buildMockFoodPlanText(answers.day), false);
+          return;
+        }
+
+        try {
+          const res = await fetch("/api/food-plan", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ day: answers.day }),
+          });
+          const result = await res.json();
+          if (!res.ok) {
+            finish(result.error || "Something went wrong researching the food plan.", true);
+          } else {
+            finish(result.text, false);
+          }
+        } catch (err) {
+          finish("Could not reach the server.", true);
+        }
+      }
+
+      chatForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const text = chatInput.value.trim();
+        if (!text) return;
+
+        if (!hasStarted) setPinnedContext(text);
+        markStarted();
+
+        addChatBubble("user", text);
+        chatHistory.push({ role: "user", content: text });
+
+        chatInput.value = "";
+        chatInput.disabled = true;
+        chatSend.disabled = true;
+
+        const loadingBubble = addChatBubble("assistant loading", "Thinking...");
+
+        try {
+          const res = await fetch("/api/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ messages: chatHistory }),
+          });
+          const data = await res.json();
+          loadingBubble.remove();
+          knownBox.style.display = "block";
+
+          if (!res.ok) {
+            addChatBubble("error", data.error || "Something went wrong.");
+            return;
+          }
+
+          if (data.done) {
+            addChatBubble("assistant", "Got it — review your answers below before sending it off.");
+            const card = createReviewCard(data.answers, { mock: false });
+            chatLog.appendChild(card);
+            chatLog.scrollTop = chatLog.scrollHeight;
+          } else {
+            addChatBubble("assistant", data.text);
+            chatHistory.push({ role: "assistant", content: data.text });
+          }
+        } catch (err) {
+          loadingBubble.remove();
+          addChatBubble("error", "Could not reach the server.");
+        } finally {
+          chatInput.disabled = false;
+          chatSend.disabled = false;
+          chatInput.focus();
+        }
+      });
+
+    </script>
+  </body>
+</html>
